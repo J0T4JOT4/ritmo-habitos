@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5ff">
+  <meta name="description" content="Ritmo: un rastreador de hábitos privado, amable y listo para usar sin conexión.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Ritmo — hábitos a tu manera</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar glass">
+      <a class="brand" href="#inicio" aria-label="Ritmo, inicio"><span class="brand-mark">r<span>·</span></span><span>ritmo<small>HÁBITOS A TU MANERA</small></span></a>
+      <div class="side-label">ESPACIO PERSONAL</div>
+      <nav class="nav-list" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="today"><span class="nav-icon">◷</span> Mi día <span class="nav-count" id="nav-count">0</span></button>
+        <button class="nav-item" data-view="insights"><span class="nav-icon">⌁</span> Estadísticas</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Tus datos son tuyos</strong><small>Guardados solo en este dispositivo</small></div></div>
+        <button class="nav-item" id="settings-open"><span class="nav-icon">⚙</span> Ajustes y datos</button>
+        <div class="sidebar-footer">HECHO PARA SEGUIR A TU RITMO <span>✳</span></div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand brand"><span class="brand-mark">r<span>·</span></span><span>ritmo</span></div>
+        <div class="topbar-spacer"></div>
+        <div class="offline-pill"><span></span><span id="connection-label">Modo privado</span></div>
+        <button class="avatar-button" id="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">☼</button>
+      </header>
+
+      <section class="view active" id="today-view">
+        <div class="welcome-row">
+          <div><div class="eyebrow" id="today-date">TU ESPACIO, SIN PRISAS</div><h1>Un paso a la vez<span class="title-dot">.</span></h1><p class="subtitle">No hace falta hacerlo perfecto. Solo volver cuando puedas.</p></div>
+          <button class="primary-button" id="add-habit"><span>＋</span> Nuevo hábito</button>
+        </div>
+        <section class="hero-panel glass" aria-label="Resumen del día">
+          <div class="hero-copy"><span class="hero-kicker"><span class="sparkle">✳</span> TU RITMO DE HOY</span><h2 id="hero-title">Cada pequeño gesto<br>cuenta.</h2><p id="hero-copy">Empieza con algo sencillo. Lo importante es que sea tuyo.</p><button class="text-action" id="quick-add">Crear mi primer hábito <span>↗</span></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-center">✳</div><div class="tiny-star star-one">✦</div><div class="tiny-star star-two">·</div></div>
+          <div class="hero-caption"><span class="caption-dot"></span> <span id="hero-caption">TU PROGRESO SE QUEDA CONTIGO</span></div>
+        </section>
+
+        <section class="daily-summary">
+          <div><div class="section-eyebrow">VISTA DE HOY</div><h2>Tu lista de hábitos <span id="habit-count-label"></span></h2></div>
+          <button class="quiet-button" id="view-insights">Ver progreso <span>↗</span></button>
+        </section>
+        <div class="habit-list" id="habit-list"></div>
+        <div class="empty-state glass" id="empty-state">
+          <div class="empty-icon">✳</div><h3>Haz espacio para lo que importa</h3><p>Añade un hábito pequeño y empieza hoy. Puedes cambiarlo cuando quieras.</p><button class="primary-button" id="empty-add">＋ Añadir un hábito</button>
+          <div class="suggestions"><span>IDEAS PARA EMPEZAR</span><button data-suggest="Leer 10 minutos">Leer 10 min</button><button data-suggest="Salir a caminar">Dar un paseo</button><button data-suggest="Tomar agua">Tomar agua</button></div>
+        </div>
+        <div class="gentle-note"><span>✿</span> Un día distinto no borra todo lo que ya construiste.</div>
+      </section>
+
+      <section class="view" id="insights-view">
+        <div class="welcome-row"><div><div class="eyebrow">UNA MIRADA AMABLE A TU PROGRESO</div><h1>Tu constancia<span class="title-dot">.</span></h1><p class="subtitle">Las tendencias cuentan más que un día aislado.</p></div><div class="range-switch"><button class="selected" data-range="7">7 días</button><button data-range="30">30 días</button></div></div>
+        <div class="stats-grid">
+          <article class="stat-card glass"><div class="stat-heading">CONSTANCIA <span>↗</span></div><div class="stat-number" id="stat-consistency">—<small>%</small></div><p id="stat-consistency-note">Completa tu primer hábito para ver el progreso.</p><div class="mini-bars" id="mini-bars"></div></article>
+          <article class="stat-card glass"><div class="stat-heading">RACHA ACTUAL <span>✳</span></div><div class="stat-number" id="stat-streak">0<small> días</small></div><p>Cuenta el ritmo de todos tus hábitos.</p><div class="streak-line"><span id="streak-best">Mejor racha: 0 días</span><span class="streak-spark">✦</span></div></article>
+          <article class="stat-card glass"><div class="stat-heading">COMPLETADOS <span>✓</span></div><div class="stat-number" id="stat-completed">0<small> / 0</small></div><p id="stat-completed-note">Pequeños pasos, acumulados con el tiempo.</p><div class="completion-track"><span id="completion-fill"></span></div></article>
+        </div>
+        <section class="chart-panel glass"><div class="panel-heading"><div><div class="section-eyebrow">TU HISTORIAL</div><h2>Así ha sido tu semana</h2></div><div class="chart-legend"><i></i> Hábitos completados</div></div><div class="chart-wrap" id="weekly-chart"></div></section>
+        <section class="heatmap-panel glass"><div class="panel-heading"><div><div class="section-eyebrow">PATRONES, SIN PRESIÓN</div><h2>Tu mapa de actividad</h2></div><span class="heatmap-period" id="heatmap-period">ÚLTIMAS 12 SEMANAS</span></div><div id="heatmap" class="heatmap"></div><div class="heatmap-legend"><span>Menos</span><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i><span>Más</span></div></section>
+        <section class="insight-panel glass"><span class="insight-icon">✧</span><div><div class="section-eyebrow">UN RECORDATORIO</div><p id="insight-message">No necesitas una racha perfecta para construir algo que dure.</p></div></section>
+      </section>
+      <footer class="main-footer"><span>RITMO · TU VIDA, TU PROPIO COMPÁS</span><span>○ Los datos se guardan en este dispositivo</span></footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Navegación móvil"><button class="active" data-view="today"><span>◷</span>Mi día</button><button data-view="insights"><span>⌁</span>Progreso</button><button id="mobile-add"><span>＋</span>Añadir</button></nav>
+
+  <dialog id="habit-dialog" class="dialog glass"><form method="dialog" id="habit-form"><button class="dialog-close" value="cancel" aria-label="Cerrar">×</button><div class="eyebrow">UN HÁBITO A TU MEDIDA</div><h2 id="dialog-title">¿Qué quieres cultivar?</h2><p class="dialog-copy">Empieza pequeño; siempre puedes ajustar el objetivo.</p><input type="hidden" id="habit-id"><label class="field-label" for="habit-name">Nombre del hábito</label><input class="text-input" id="habit-name" maxlength="40" placeholder="Ej. Leer antes de dormir" required><label class="field-label">Icono</label><div class="emoji-picker" id="emoji-picker"><button type="button" class="emoji-choice selected">✳</button><button type="button" class="emoji-choice">💧</button><button type="button" class="emoji-choice">📖</button><button type="button" class="emoji-choice">🚶</button><button type="button" class="emoji-choice">🧘</button><button type="button" class="emoji-choice">🌱</button><button type="button" class="emoji-choice">🎨</button><button type="button" class="emoji-choice">☀️</button></div><label class="field-label" for="habit-frequency">Frecuencia</label><select class="text-input" id="habit-frequency"><option value="daily">Todos los días</option><option value="weekdays">Entre semana</option><option value="weekly">3 veces por semana</option></select><button class="primary-button dialog-submit" type="submit">Guardar hábito <span>→</span></button></form></dialog>
+
+  <dialog id="settings-dialog" class="dialog glass"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Cerrar">×</button><div class="eyebrow">TU ESPACIO PERSONAL</div><h2>Ajustes y datos</h2><p class="dialog-copy">Sin cuentas, sin servidores. Tu información vive aquí.</p><div class="settings-actions"><button type="button" id="export-json" class="settings-row"><span>↧</span><span><b>Guardar copia de seguridad</b><small>Descarga todos tus hábitos y registros</small></span><i>→</i></button><button type="button" id="export-csv" class="settings-row"><span>▦</span><span><b>Exportar estadísticas (CSV)</b><small>Abre tus registros en una hoja de cálculo</small></span><i>→</i></button><label class="settings-row import-row"><span>↥</span><span><b>Restaurar copia</b><small>Importa un archivo de respaldo de Ritmo</small></span><i>→</i><input type="file" id="import-file" accept="application/json,.json"></label><button type="button" id="install-app" class="settings-row hidden"><span>▣</span><span><b>Instalar Ritmo</b><small>Úsala como app, incluso sin conexión</small></span><i>→</i></button></div><div class="storage-note"><span>●</span> Tus hábitos no salen de este dispositivo. Guarda una copia antes de borrar los datos del navegador.</div></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+
