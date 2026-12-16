@@ -1,0 +1,13 @@
+{
+  "name": "Ritmo — hábitos a tu manera",
+  "short_name": "Ritmo",
+  "description": "Un rastreador de hábitos privado que funciona sin conexión.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5ff",
+  "theme_color": "#f2f5ff",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
+
