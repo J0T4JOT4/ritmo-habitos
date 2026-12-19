@@ -7,7 +7,7 @@
   <meta name="description" content="Vitmo: un rastreador de hábitos privado, amable y listo para usar sin conexión.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=vitmo4">
+  <link rel="stylesheet" href="styles.css?v=vitmo5">
   <title>Vitmo — tus hábitos, tu ritmo</title>
 </head>
 <body>
@@ -36,7 +36,7 @@
 
       <section class="view active" id="today-view">
         <div class="welcome-row">
-          <div><div class="eyebrow" id="today-date">TU ESPACIO, SIN PRISAS</div><h1>Un paso a la vez<span class="title-dot">.</span></h1><p class="subtitle">No hace falta hacerlo perfecto. Solo volver cuando puedas.</p></div>
+          <div><div class="eyebrow date-control"><button class="day-step" id="previous-day" type="button" aria-label="Día anterior">‹</button><button class="date-label" id="date-label" type="button">HOY</button><input id="date-picker" class="date-picker-input" type="date" aria-label="Elegir día"><button class="day-step" id="next-day" type="button" aria-label="Día siguiente">›</button><button class="today-chip" id="go-today" type="button">Hoy</button></div><h1>Un paso a la vez<span class="title-dot">.</span></h1><p class="subtitle">No hace falta hacerlo perfecto. Solo volver cuando puedas.</p></div>
           <button class="primary-button" id="add-habit"><span>＋</span> Nuevo hábito</button>
         </div>
         <section class="hero-panel glass" aria-label="Resumen del día">
@@ -45,11 +45,14 @@
           <div class="hero-caption"><span class="caption-dot"></span> <span id="hero-caption">TU PROGRESO SE QUEDA CONTIGO</span></div>
         </section>
 
+        <section class="day-progress glass" aria-label="Progreso de la jornada"><div class="day-progress-copy"><strong id="day-progress-count">0 de 0</strong><span>hábitos hechos este día</span></div><div class="day-progress-track"><span id="day-progress-fill"></span></div><strong class="day-progress-percent" id="day-progress-percent">0%</strong></section>
+
         <section class="daily-summary">
-          <div><div class="section-eyebrow">VISTA DE HOY</div><h2>Tu lista de hábitos <span id="habit-count-label"></span></h2></div>
+          <div><div class="section-eyebrow">VISTA DEL DÍA</div><h2>Hábitos para este día <span id="habit-count-label"></span></h2></div>
           <button class="quiet-button" id="view-insights">Ver progreso <span>↗</span></button>
         </section>
         <div class="habit-list" id="habit-list"></div>
+        <div class="day-off-state glass" id="day-off-state" hidden><span>☾</span><div><strong>Este día tus hábitos descansan.</strong><p>No tienes nada programado para esta fecha. Puedes elegir otro día o ajustar los días del hábito.</p></div></div>
         <div class="empty-state glass" id="empty-state">
           <div class="empty-icon">✳</div><h3>Haz espacio para lo que importa</h3><p>Añade un hábito pequeño y empieza hoy. Puedes cambiarlo cuando quieras.</p><button class="primary-button" id="empty-add">＋ Añadir un hábito</button>
           <div class="suggestions"><span>IDEAS PARA EMPEZAR</span><button data-suggest="Leer 10 minutos">Leer 10 min</button><button data-suggest="Salir a caminar">Dar un paseo</button><button data-suggest="Tomar agua">Tomar agua</button></div>
@@ -64,7 +67,7 @@
           <article class="stat-card glass"><div class="stat-heading">RACHA ACTUAL <span>✳</span></div><div class="stat-number" id="stat-streak">0<small> días</small></div><p>Cuenta el ritmo de todos tus hábitos.</p><div class="streak-line"><span id="streak-best">Mejor racha: 0 días</span><span class="streak-spark">✦</span></div></article>
           <article class="stat-card glass"><div class="stat-heading">COMPLETADOS <span>✓</span></div><div class="stat-number" id="stat-completed">0<small> / 0</small></div><p id="stat-completed-note">Pequeños pasos, acumulados con el tiempo.</p><div class="completion-track"><span id="completion-fill"></span></div></article>
         </div>
-        <section class="chart-panel glass"><div class="panel-heading"><div><div class="section-eyebrow">TU HISTORIAL</div><h2>Así ha sido tu semana</h2></div><div class="chart-legend"><i></i> Hábitos completados</div></div><div class="chart-wrap" id="weekly-chart"></div></section>
+        <section class="chart-panel glass"><div class="panel-heading"><div><div class="section-eyebrow">TU HISTORIAL</div><h2>Así ha sido tu semana</h2></div><div class="chart-tools"><label class="chart-filter"><span>Ver</span><select id="stats-habit-filter" aria-label="Filtrar estadísticas por hábito"><option value="all">Todos los hábitos</option></select></label><div class="chart-legend"><i></i> Hábitos completados</div></div></div><div class="chart-wrap" id="weekly-chart"></div><p class="chart-hint">Toca un día del gráfico o del mapa para abrirlo.</p></section>
         <section class="heatmap-panel glass"><div class="panel-heading"><div><div class="section-eyebrow">PATRONES, SIN PRESIÓN</div><h2>Tu mapa de actividad</h2></div><span class="heatmap-period" id="heatmap-period">ÚLTIMAS 12 SEMANAS</span></div><div id="heatmap" class="heatmap"></div><div class="heatmap-legend"><span>Menos</span><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i><span>Más</span></div></section>
         <section class="insight-panel glass"><span class="insight-icon">✧</span><div><div class="section-eyebrow">UN RECORDATORIO</div><p id="insight-message">No necesitas una racha perfecta para construir algo que dure.</p></div></section>
       </section>
@@ -77,7 +80,7 @@
 
   <dialog id="settings-dialog" class="dialog glass"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Cerrar">×</button><div class="eyebrow">TU ESPACIO PERSONAL</div><h2>Ajustes y datos</h2><p class="dialog-copy">Sin cuentas, sin servidores. Tu información vive aquí.</p><div class="settings-actions"><button type="button" id="export-json" class="settings-row"><span>↧</span><span><b>Guardar copia de seguridad</b><small>Descarga todos tus hábitos y registros</small></span><i>→</i></button><button type="button" id="export-csv" class="settings-row"><span>▦</span><span><b>Exportar estadísticas (CSV)</b><small>Abre tus registros en una hoja de cálculo</small></span><i>→</i></button><label class="settings-row import-row"><span>↥</span><span><b>Restaurar copia</b><small>Importa un archivo de respaldo de Vitmo</small></span><i>→</i><input type="file" id="import-file" accept="application/json,.json"></label><button type="button" id="install-app" class="settings-row hidden"><span>▣</span><span><b>Instalar Vitmo</b><small>Úsala como app, incluso sin conexión</small></span><i>→</i></button></div><div class="storage-note"><span>●</span> Tus hábitos no salen de este dispositivo. Guarda una copia antes de borrar los datos del navegador.</div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=vitmo4"></script>
+  <script src="app.js?v=vitmo5"></script>
 </body>
 </html>
 
