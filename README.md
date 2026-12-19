@@ -1,34 +1,31 @@
-# Ritmo
+# Vitmo
 
-**Hábitos a tu manera.** Un rastreador de hábitos web con estética liquid glass, estadísticas útiles y almacenamiento local. No necesita cuenta ni servidor para registrar tus hábitos; una vez cargado en el navegador, la app se conserva para usarla sin conexión.
+**Tus hábitos, tu ritmo.** Un rastreador personal de hábitos con interfaz liquid glass, estadísticas y datos que se quedan en tu dispositivo.
 
 ## Empezar
 
-Abre `index.html` en el navegador. Para instalarla como aplicación y habilitar el modo sin conexión en el navegador, publícala en un sitio HTTPS, como GitHub Pages. El service worker almacena la interfaz; tus registros viven en el almacenamiento local de ese navegador y dispositivo.
+Abre la [app publicada](https://j0t4jot4.github.io/ritmo-habitos/). La primera vez necesita conexión para cargar y guardar su interfaz. Después, la PWA puede abrirse sin conexión. También puedes abrir `index.html` como una página local, aunque el modo instalable y el caché sin conexión requieren HTTPS o localhost.
 
-## Qué incluye
+## Funciones
 
-- Hábitos diarios, de lunes a viernes, o con objetivo flexible de tres veces por semana.
-- Registro con un toque, rachas por hábito y contador del día.
-- Estadísticas a 7 y 30 días, gráfico semanal, mapa de actividad de 12 semanas y racha actual.
-- Importación de una copia de seguridad JSON y exportación JSON o CSV, sin servicios externos.
-- Tema claro/oscuro, instalación como PWA, interfaz adaptable a móvil y escritorio.
-- Mensajes amables: un día sin registrar no elimina el historial ni reinicia los logros.
+- Frecuencia diaria, días elegidos de la semana, o un objetivo semanal de 1 a 7 veces.
+- Emojis sugeridos y un campo para escribir tu propio emoji.
+- Registro rápido, rachas que respetan el objetivo de cada hábito y un resumen semanal.
+- Constancia a 7 o 30 días, gráfico semanal y mapa de actividad de 12 semanas.
+- Respaldo y restauración JSON, exportación CSV, temas claro/oscuro y diseño adaptable.
+- Conserva el historial tras días sin actividad y permite retomar sin perder tus logros.
 
-## Privacidad y uso sin conexión
+## Datos y privacidad
 
-Los datos se guardan en `localStorage` en el dispositivo actual. No se envían a ningún servidor. Sincronización entre dispositivos no está incluida; exporta una copia de seguridad para trasladar tus datos manualmente. El uso sin conexión en una PWA requiere abrir la versión publicada al menos una vez con conexión y que el navegador permita service workers.
+Los registros se guardan en el almacenamiento local del navegador. No se suben a un servidor y no se sincronizan entre dispositivos; exporta una copia para trasladarlos. Vitmo conserva y migra los hábitos guardados en la versión anterior.
 
-## Diferenciación explorada
+## Referencias de producto
 
-La revisión de producto encontró tres patrones asentados: Streaks centra las rachas, tareas y estadísticas; Habitica convierte tareas en progreso de juego y retos sociales; Loop ofrece privacidad local, visualizaciones y exportación. Ritmo reúne el registro local y las estadísticas con una presentación liquid glass en español, respaldo sencillo y un tono que invita a retomar el hábito.
+Streaks centra las rachas y estadísticas; Habitica usa progresión de juego y desafíos; Loop combina estadísticas con almacenamiento local y exportación. Vitmo reúne programación de frecuencia más flexible y emojis propios con una interfaz clara y oscura, datos locales y métricas amables.
 
-Fuentes consultadas el 15 de diciembre de 2026:
-
-- [Streaks — funciones y estadísticas](https://streaks.app/)
-- [Habitica — funciones](https://habitica.com/static/features)
-- [Loop Habit Tracker — repositorio y detalles](https://github.com/iSoron/uhabits)
-- [Loop Habit Tracker — ficha de F-Droid](https://f-droid.org/packages/org.isoron.uhabits/)
+- [Streaks](https://streaks.app/)
+- [Habitica](https://habitica.com/static/features)
+- [Loop Habit Tracker](https://github.com/iSoron/uhabits)
 
 ## Licencia
 
