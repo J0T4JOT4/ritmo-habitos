@@ -177,7 +177,7 @@
     const dateJump = e.target.closest('[data-open-date]');
     if (dateJump) { viewDate = dateJump.dataset.openDate; renderToday(); showView('today'); return; }
     const view = e.target.closest('[data-view]'); if (view) showView(view.dataset.view);
-    if (e.target.closest('#manage-add')) openHabit();
+    if (e.target.closest('#add-habit')) openHabit();
     const toggle = e.target.closest('[data-toggle]');
     if (toggle) { const h = state.habits.find(x => x.id === toggle.dataset.toggle); h.entries ||= {}; if (isCompleted(h, viewDate)) delete h.entries[viewDate]; else h.entries[viewDate] = true; save(); render(); toast(isCompleted(h, viewDate) ? 'Un pequeño paso que cuenta ✨' : 'Registro actualizado'); }
     const edit = e.target.closest('[data-edit]'); if (edit) { const h = state.habits.find(x => x.id === edit.dataset.edit); if (h) openHabit(h); }
