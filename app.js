@@ -203,7 +203,7 @@
     if (existing) Object.assign(existing, data); else state.habits.push({ id: uid(), ...data, createdAt: today(), entries: {} });
     save(); render(); renderManageHabits(); $('#habit-dialog').close(); toast(existing ? 'Hábito actualizado' : 'Hábito añadido. Tú marcas el ritmo.');
   });
-  $('#settings-open').addEventListener('click', () => { renderManageHabits(); $('#settings-dialog').showModal(); }); $('#manage-add').addEventListener('click', () => openHabit()); $('#view-insights').addEventListener('click', () => showView('insights'));
+  $('#settings-open').addEventListener('click', () => { renderManageHabits(); $('#settings-dialog').showModal(); }); $('#view-insights').addEventListener('click', () => showView('insights'));
   $('#theme-toggle').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); render(); });
   $('#export-json').addEventListener('click', exportJSON); $('#export-csv').addEventListener('click', exportCSV);
   $('#import-file').addEventListener('change', async e => {
