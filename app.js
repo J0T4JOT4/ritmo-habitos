@@ -90,7 +90,6 @@
     $('#hero-title').innerHTML = state.habits.length ? `Tu progreso,<br>a tu propio ritmo.` : `Cada pequeño gesto<br>cuenta.`;
     const dayName = isToday ? 'hoy' : readableDate(viewDate, { weekday: 'long' });
     $('#hero-copy').textContent = state.habits.length ? (scheduled.length && doneCount === scheduled.length ? `¡Todo lo de ${dayName}, hecho! Celebra ese espacio que te diste.` : scheduled.length ? `Llevas ${doneCount} de ${scheduled.length} hábitos para ${dayName}. Sin prisa.` : `No hay hábitos programados para ${dayName}.`) : 'Empieza con algo sencillo. Lo importante es que sea tuyo.';
-    $('#quick-add').textContent = state.habits.length ? '＋ Añadir otro hábito' : 'Crear mi primer hábito';
     $('#hero-caption').textContent = scheduled.length ? `${doneCount} DE ${scheduled.length} PASOS DEL DÍA` : 'TU PROGRESO SE QUEDA CONTIGO';
 
     for (const h of scheduled) {
@@ -99,10 +98,19 @@
       const status = done ? 'Hecho este día' : 'Un paso pequeño también cuenta';
       const locked = viewDate === today() && h.frequency === 'weekly' && weekCount >= h.weeklyTarget && !done;
       const row = document.createElement('article'); row.className = 'habit-row';
-      row.innerHTML = `<div class="habit-icon">${escapeHtml(h.emoji)}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${escapeHtml(detail)} · ${status}</div></div><span class="habit-streak">✦ ${habitStreak(h)} ${h.frequency === 'weekly' ? 'sem.' : 'días'}</span><button class="check-button ${done ? 'done' : ''}" data-toggle="${escapeHtml(h.id)}" aria-label="${done ? 'Desmarcar' : 'Marcar'} ${escapeHtml(h.name)}" ${locked ? 'disabled' : ''}>${done || locked ? '✓' : '○'}</button><div class="habit-menu"><button class="dots-button" data-menu="${escapeHtml(h.id)}" aria-label="Opciones">···</button></div>`;
+      row.innerHTML = `<div class="habit-icon">${escapeHtml(h.emoji)}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${escapeHtml(detail)} · ${status}</div></div><span class="habit-streak">✦ ${habitStreak(h)} ${h.frequency === 'weekly' ? 'sem.' : 'días'}</span><button class="check-button ${done ? 'done' : ''}" data-toggle="${escapeHtml(h.id)}" aria-label="${done ? 'Desmarcar' : 'Marcar'} ${escapeHtml(h.name)}" ${locked ? 'disabled' : ''}>${done || locked ? '✓' : '○'}</button>`;
       list.appendChild(row);
     }
     save();
+  }
+
+  function renderManageHabits() {
+    const list = $('#manage-habits');
+    if (!state.habits.length) {
+      list.innerHTML = '<p class="manage-empty">Todavía no tienes hábitos. Crea uno para empezar a armar tu ritmo.</p>';
+      return;
+    }
+    list.innerHTML = state.habits.map(h => `<div class="manage-row"><span class="manage-emoji">${escapeHtml(h.emoji)}</span><span class="manage-name">${escapeHtml(h.name)}<small>${escapeHtml(frequencyLabel(h))}</small></span><button type="button" data-edit="${escapeHtml(h.id)}" aria-label="Editar ${escapeHtml(h.name)}">Editar</button><button type="button" class="manage-delete" data-delete="${escapeHtml(h.id)}" aria-label="Eliminar ${escapeHtml(h.name)}">×</button></div>`).join('');
   }
 
   function renderInsights() {
@@ -169,15 +177,11 @@
     const dateJump = e.target.closest('[data-open-date]');
     if (dateJump) { viewDate = dateJump.dataset.openDate; renderToday(); showView('today'); return; }
     const view = e.target.closest('[data-view]'); if (view) showView(view.dataset.view);
-    if (e.target.closest('#add-habit,#quick-add,#empty-add,#mobile-add')) openHabit();
+    if (e.target.closest('#manage-add')) openHabit();
     const toggle = e.target.closest('[data-toggle]');
     if (toggle) { const h = state.habits.find(x => x.id === toggle.dataset.toggle); h.entries ||= {}; if (isCompleted(h, viewDate)) delete h.entries[viewDate]; else h.entries[viewDate] = true; save(); render(); toast(isCompleted(h, viewDate) ? 'Un pequeño paso que cuenta ✨' : 'Registro actualizado'); }
-    const menu = e.target.closest('[data-menu]');
-    if (menu) { const old = menu.parentElement.querySelector('.habit-menu-pop'); if (old) { old.remove(); return; } const pop = document.createElement('div'); pop.className = 'habit-menu-pop'; pop.innerHTML = `<button data-edit="${escapeHtml(menu.dataset.menu)}">Editar</button><button data-delete="${escapeHtml(menu.dataset.menu)}">Eliminar</button>`; menu.parentElement.appendChild(pop); }
-    else if (!e.target.closest('.habit-menu-pop')) $$('.habit-menu-pop').forEach(x => x.remove());
-    const edit = e.target.closest('[data-edit]'); if (edit) { const h = state.habits.find(x => x.id === edit.dataset.edit); $$('.habit-menu-pop').forEach(x => x.remove()); openHabit(h); }
-    const del = e.target.closest('[data-delete]'); if (del) { const h = state.habits.find(x => x.id === del.dataset.delete); if (h && confirm(`¿Eliminar “${h.name}” y todo su historial?`)) { state.habits = state.habits.filter(x => x.id !== h.id); save(); render(); toast('Hábito eliminado'); } }
-    const suggest = e.target.closest('[data-suggest]'); if (suggest) { openHabit(); $('#habit-name').value = suggest.dataset.suggest; }
+    const edit = e.target.closest('[data-edit]'); if (edit) { const h = state.habits.find(x => x.id === edit.dataset.edit); if (h) openHabit(h); }
+    const del = e.target.closest('[data-delete]'); if (del) { const h = state.habits.find(x => x.id === del.dataset.delete); if (h && confirm(`¿Eliminar “${h.name}” y todo su historial?`)) { state.habits = state.habits.filter(x => x.id !== h.id); save(); render(); renderManageHabits(); toast('Hábito eliminado'); } }
     const r = e.target.closest('[data-range]'); if (r) { range = Number(r.dataset.range); $$('[data-range]').forEach(x => x.classList.toggle('selected', x === r)); renderInsights(); }
     const emoji = e.target.closest('.emoji-choice'); if (emoji) { selectedEmoji = emoji.textContent; $('#custom-emoji').value = ''; $$('.emoji-choice').forEach(x => x.classList.toggle('selected', x === emoji)); }
     const day = e.target.closest('.day-choice'); if (day) { const d = Number(day.dataset.day); selectedDays = selectedDays.includes(d) ? selectedDays.filter(x => x !== d) : [...selectedDays, d]; day.classList.toggle('selected', selectedDays.includes(d)); day.setAttribute('aria-pressed', String(selectedDays.includes(d))); }
@@ -197,9 +201,9 @@
     const id = $('#habit-id').value, existing = state.habits.find(h => h.id === id);
     const data = { name, emoji: selectedEmoji || '✳', frequency, days: frequency === 'custom' ? [...selectedDays].sort((a, b) => a - b) : [], weeklyTarget: Math.max(1, Math.min(7, Number($('#weekly-target').value) || 1)) };
     if (existing) Object.assign(existing, data); else state.habits.push({ id: uid(), ...data, createdAt: today(), entries: {} });
-    save(); render(); $('#habit-dialog').close(); toast(existing ? 'Hábito actualizado' : 'Hábito añadido. Tú marcas el ritmo.');
+    save(); render(); renderManageHabits(); $('#habit-dialog').close(); toast(existing ? 'Hábito actualizado' : 'Hábito añadido. Tú marcas el ritmo.');
   });
-  $('#settings-open').addEventListener('click', () => $('#settings-dialog').showModal()); $('#view-insights').addEventListener('click', () => showView('insights'));
+  $('#settings-open').addEventListener('click', () => { renderManageHabits(); $('#settings-dialog').showModal(); }); $('#manage-add').addEventListener('click', () => openHabit()); $('#view-insights').addEventListener('click', () => showView('insights'));
   $('#theme-toggle').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); render(); });
   $('#export-json').addEventListener('click', exportJSON); $('#export-csv').addEventListener('click', exportCSV);
   $('#import-file').addEventListener('change', async e => {
