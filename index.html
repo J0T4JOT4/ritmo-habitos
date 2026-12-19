@@ -7,7 +7,7 @@
   <meta name="description" content="Vitmo: un rastreador de hábitos privado, amable y listo para usar sin conexión.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=vitmo4">
   <title>Vitmo — tus hábitos, tu ritmo</title>
 </head>
 <body>
@@ -77,7 +77,7 @@
 
   <dialog id="settings-dialog" class="dialog glass"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Cerrar">×</button><div class="eyebrow">TU ESPACIO PERSONAL</div><h2>Ajustes y datos</h2><p class="dialog-copy">Sin cuentas, sin servidores. Tu información vive aquí.</p><div class="settings-actions"><button type="button" id="export-json" class="settings-row"><span>↧</span><span><b>Guardar copia de seguridad</b><small>Descarga todos tus hábitos y registros</small></span><i>→</i></button><button type="button" id="export-csv" class="settings-row"><span>▦</span><span><b>Exportar estadísticas (CSV)</b><small>Abre tus registros en una hoja de cálculo</small></span><i>→</i></button><label class="settings-row import-row"><span>↥</span><span><b>Restaurar copia</b><small>Importa un archivo de respaldo de Vitmo</small></span><i>→</i><input type="file" id="import-file" accept="application/json,.json"></label><button type="button" id="install-app" class="settings-row hidden"><span>▣</span><span><b>Instalar Vitmo</b><small>Úsala como app, incluso sin conexión</small></span><i>→</i></button></div><div class="storage-note"><span>●</span> Tus hábitos no salen de este dispositivo. Guarda una copia antes de borrar los datos del navegador.</div></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=vitmo4"></script>
 </body>
 </html>
 
