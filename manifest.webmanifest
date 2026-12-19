@@ -1,7 +1,7 @@
 {
-  "name": "Ritmo — hábitos a tu manera",
-  "short_name": "Ritmo",
-  "description": "Un rastreador de hábitos privado que funciona sin conexión.",
+  "name": "Vitmo — tus hábitos, tu ritmo",
+  "short_name": "Vitmo",
+  "description": "Un rastreador de hábitos personal, fácil de adaptar y listo para usar sin conexión.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
