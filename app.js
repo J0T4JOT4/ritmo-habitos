@@ -35,7 +35,7 @@
     } catch { return { habits: [], theme: 'light' }; }
   }
 
-  let state = load(), range = 7, selectedEmoji = '✳', selectedDays = [1, 2, 3, 4, 5], toastTimer;
+  let state = load(), range = 7, selectedEmoji = '✳', selectedDays = [1, 2, 3, 4, 5], viewDate = today(), statsHabitId = 'all', toastTimer;
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
   const isCompleted = (habit, date) => !!habit.entries?.[date];
   const isDue = (habit, date) => habit.frequency !== 'custom' || (habit.days || []).includes(dateObj(date).getDay());
@@ -60,40 +60,46 @@
     while (isCompleted(habit, date) && count < 3650) { count++; do { date = shiftDate(date, -1); } while (!isDue(habit, date)); }
     return count;
   }
-  function globalStreak() {
+  function globalStreak(habits = state.habits) {
     let count = 0, date = today();
-    const anyDone = d => state.habits.some(h => isCompleted(h, d));
+    const anyDone = d => habits.some(h => isCompleted(h, d));
     if (!anyDone(date)) date = shiftDate(date, -1);
     while (anyDone(date) && count < 3650) { count++; date = shiftDate(date, -1); }
     return count;
   }
-  function bestStreak() {
-    const best = state.habits.reduce((result, h) => habitStreak(h) > result.count ? { count: habitStreak(h), weekly: h.frequency === 'weekly' } : result, { count: 0, weekly: false });
+  function bestStreak(habits = state.habits) {
+    const best = habits.reduce((result, h) => habitStreak(h) > result.count ? { count: habitStreak(h), weekly: h.frequency === 'weekly' } : result, { count: 0, weekly: false });
     return `${best.count} ${best.weekly ? 'semanas' : 'días'}`;
   }
 
   function renderToday() {
-    $('#today-date').textContent = readableDate(today()).toLocaleUpperCase('es-ES');
+    const isToday = viewDate === today();
+    $('#date-label').textContent = isToday ? 'HOY · ' + readableDate(viewDate).toLocaleUpperCase('es-ES') : readableDate(viewDate).toLocaleUpperCase('es-ES');
+    $('#date-picker').value = viewDate; $('#date-picker').max = today();
+    $('#next-day').disabled = viewDate >= today(); $('#go-today').classList.toggle('hidden', isToday);
     const list = $('#habit-list'); list.innerHTML = '';
-    const scheduledToday = state.habits.filter(h => isDue(h, today()));
-    const doneToday = scheduledToday.filter(h => isCompleted(h, today())).length;
-    $('#nav-count').textContent = scheduledToday.length ? `${doneToday}/${scheduledToday.length}` : '0';
-    $('#habit-count-label').textContent = scheduledToday.length ? `· ${doneToday} de ${scheduledToday.length} completados` : '';
+    const scheduled = state.habits.filter(h => (!h.createdAt || h.createdAt <= viewDate) && isDue(h, viewDate));
+    const doneCount = scheduled.filter(h => isCompleted(h, viewDate)).length;
+    const percentage = scheduled.length ? Math.round(doneCount / scheduled.length * 100) : 0;
+    $('#nav-count').textContent = scheduled.length ? `${doneCount}/${scheduled.length}` : '0';
+    $('#habit-count-label').textContent = scheduled.length ? `· ${doneCount} de ${scheduled.length} hechos` : '';
+    $('#day-progress-count').textContent = `${doneCount} de ${scheduled.length}`;
+    $('#day-progress-fill').style.width = `${percentage}%`; $('#day-progress-percent').textContent = `${percentage}%`;
     $('#empty-state').classList.toggle('show', state.habits.length === 0);
+    $('#day-off-state').hidden = state.habits.length === 0 || scheduled.length !== 0;
     $('#hero-title').innerHTML = state.habits.length ? `Tu progreso,<br>a tu propio ritmo.` : `Cada pequeño gesto<br>cuenta.`;
-    $('#hero-copy').textContent = state.habits.length ? (scheduledToday.length && doneToday === scheduledToday.length ? '¡Todo lo de hoy, hecho! Celebra ese espacio que te diste.' : scheduledToday.length ? `Llevas ${doneToday} de ${scheduledToday.length} hábitos de hoy. Sin prisa.` : 'Hoy es día libre para tus hábitos. Vuelve cuando quieras.') : 'Empieza con algo sencillo. Lo importante es que sea tuyo.';
+    const dayName = isToday ? 'hoy' : readableDate(viewDate, { weekday: 'long' });
+    $('#hero-copy').textContent = state.habits.length ? (scheduled.length && doneCount === scheduled.length ? `¡Todo lo de ${dayName}, hecho! Celebra ese espacio que te diste.` : scheduled.length ? `Llevas ${doneCount} de ${scheduled.length} hábitos para ${dayName}. Sin prisa.` : `No hay hábitos programados para ${dayName}.`) : 'Empieza con algo sencillo. Lo importante es que sea tuyo.';
     $('#quick-add').textContent = state.habits.length ? '＋ Añadir otro hábito' : 'Crear mi primer hábito';
-    $('#hero-caption').textContent = scheduledToday.length ? `${doneToday} DE ${scheduledToday.length} PASOS DE HOY` : 'TU PROGRESO SE QUEDA CONTIGO';
+    $('#hero-caption').textContent = scheduled.length ? `${doneCount} DE ${scheduled.length} PASOS DEL DÍA` : 'TU PROGRESO SE QUEDA CONTIGO';
 
-    for (const h of state.habits) {
-      const done = isCompleted(h, today()), weekCount = habitEntriesInWeek(h, weekStart(today()));
-      const scheduled = isDue(h, today());
-      const detail = h.frequency === 'weekly' ? `${weekCount} de ${h.weeklyTarget} esta semana` : frequencyLabel(h);
-      const status = !scheduled ? `Vuelve el ${nextDayLabel(h)}` : done ? 'Hecho por hoy' : 'Un paso pequeño también cuenta';
-      const meta = `${detail} · ${status}`;
-      const locked = !scheduled || (h.frequency === 'weekly' && weekCount >= h.weeklyTarget && !done);
+    for (const h of scheduled) {
+      const done = isCompleted(h, viewDate), weekCount = habitEntriesInWeek(h, weekStart(viewDate));
+      const detail = h.frequency === 'weekly' ? `${Math.min(weekCount, h.weeklyTarget)} de ${h.weeklyTarget} esta semana` : frequencyLabel(h);
+      const status = done ? 'Hecho este día' : 'Un paso pequeño también cuenta';
+      const locked = viewDate === today() && h.frequency === 'weekly' && weekCount >= h.weeklyTarget && !done;
       const row = document.createElement('article'); row.className = 'habit-row';
-      row.innerHTML = `<div class="habit-icon">${escapeHtml(h.emoji)}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${escapeHtml(meta)}</div></div><span class="habit-streak">✦ ${habitStreak(h)} ${h.frequency === 'weekly' ? 'sem.' : 'días'}</span><button class="check-button ${done ? 'done' : ''}" data-toggle="${escapeHtml(h.id)}" aria-label="${done ? 'Desmarcar' : 'Marcar'} ${escapeHtml(h.name)}" ${locked ? 'disabled' : ''}>${done ? '✓' : locked ? '✓' : '○'}</button><div class="habit-menu"><button class="dots-button" data-menu="${escapeHtml(h.id)}" aria-label="Opciones">···</button></div>`;
+      row.innerHTML = `<div class="habit-icon">${escapeHtml(h.emoji)}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${escapeHtml(detail)} · ${status}</div></div><span class="habit-streak">✦ ${habitStreak(h)} ${h.frequency === 'weekly' ? 'sem.' : 'días'}</span><button class="check-button ${done ? 'done' : ''}" data-toggle="${escapeHtml(h.id)}" aria-label="${done ? 'Desmarcar' : 'Marcar'} ${escapeHtml(h.name)}" ${locked ? 'disabled' : ''}>${done || locked ? '✓' : '○'}</button><div class="habit-menu"><button class="dots-button" data-menu="${escapeHtml(h.id)}" aria-label="Opciones">···</button></div>`;
       list.appendChild(row);
     }
     save();
@@ -101,41 +107,48 @@
 
   function renderInsights() {
     const n = range, dates = Array.from({ length: n }, (_, i) => shiftDate(today(), -(n - 1 - i)));
+    const filter = $('#stats-habit-filter');
+    const options = ['<option value="all">Todos los hábitos</option>', ...state.habits.map(h => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.emoji)} ${escapeHtml(h.name)}</option>`)];
+    if (!state.habits.some(h => h.id === statsHabitId)) statsHabitId = 'all';
+    filter.innerHTML = options.join(''); filter.value = statsHabitId;
+    const statsHabits = statsHabitId === 'all' ? state.habits : state.habits.filter(h => h.id === statsHabitId);
     let expected = 0, completed = 0;
-    for (const h of state.habits) {
+    for (const h of statsHabits) {
+      const activeDates = dates.filter(d => !h.createdAt || h.createdAt <= d);
+      if (!activeDates.length) continue;
       if (h.frequency === 'weekly') {
-        const weeks = [...new Set(dates.map(weekStart))];
+        const weeks = [...new Set(activeDates.map(weekStart))];
         for (const start of weeks) {
-          const daysInRange = dates.filter(d => weekStart(d) === start);
+          const daysInRange = activeDates.filter(d => weekStart(d) === start);
           const quota = h.weeklyTarget * daysInRange.length / 7;
           expected += quota;
           completed += Math.min(quota, daysInRange.filter(d => isCompleted(h, d)).length);
         }
-      } else for (const d of dates) if (isDue(h, d)) { expected++; if (isCompleted(h, d)) completed++; }
+      } else for (const d of activeDates) if (isDue(h, d)) { expected++; if (isCompleted(h, d)) completed++; }
     }
     const rate = expected ? Math.round(completed / expected * 100) : 0;
     $('#stat-consistency').innerHTML = expected ? `${rate}<small>%</small>` : '—<small>%</small>';
     $('#stat-consistency-note').textContent = expected ? `${completed} de ${expected} oportunidades en ${n} días.` : 'Completa tu primer hábito para ver el progreso.';
-    const values = dates.map(d => state.habits.reduce((a, h) => a + (isCompleted(h, d) ? 1 : 0), 0));
-    $('#mini-bars').innerHTML = values.slice(-7).map(v => `<span style="height:${Math.max(3, Math.min(100, (v / Math.max(1, state.habits.length)) * 100))}%"></span>`).join('');
-    $('#stat-streak').innerHTML = `${globalStreak()}<small> días</small>`; $('#streak-best').textContent = `Mejor racha: ${bestStreak()}`;
+    const values = dates.map(d => statsHabits.reduce((a, h) => a + (isCompleted(h, d) ? 1 : 0), 0));
+    $('#mini-bars').innerHTML = values.slice(-7).map(v => `<span style="height:${Math.max(3, Math.min(100, (v / Math.max(1, statsHabits.length)) * 100))}%"></span>`).join('');
+    $('#stat-streak').innerHTML = `${globalStreak(statsHabits)}<small> días</small>`; $('#streak-best').textContent = `Mejor racha: ${bestStreak(statsHabits)}`;
     $('#stat-completed').innerHTML = `${completed}<small> / ${expected}</small>`; $('#stat-completed-note').textContent = expected ? `${n} días · en todos tus hábitos` : 'Tus registros se acumulan con cada check-in.'; $('#completion-fill').style.width = `${rate}%`;
 
     const start = shiftDate(today(), -83), heat = $('#heatmap'); heat.innerHTML = '';
-    for (let i = 0; i < 84; i++) { const d = shiftDate(start, i), total = state.habits.filter(h => isCompleted(h, d)).length, cell = document.createElement('span'); cell.className = `heat-cell level-${total ? Math.min(4, Math.ceil(total / Math.max(1, state.habits.length) * 4)) : 0}`; cell.title = `${readableDate(d)} · ${total} hábitos`; heat.appendChild(cell); }
+    for (let i = 0; i < 84; i++) { const d = shiftDate(start, i), total = statsHabits.filter(h => isCompleted(h, d)).length, cell = document.createElement('button'); cell.type = 'button'; cell.className = `heat-cell level-${total ? Math.min(4, Math.ceil(total / Math.max(1, statsHabits.length) * 4)) : 0}`; cell.dataset.openDate = d; cell.title = `Abrir ${readableDate(d)} · ${total} hábitos`; cell.setAttribute('aria-label', cell.title); heat.appendChild(cell); }
     const chart = $('#weekly-chart'), days = Array.from({ length: 7 }, (_, i) => shiftDate(today(), i - 6));
-    const vals = days.map(d => state.habits.reduce((s, h) => s + (isCompleted(h, d) ? 1 : 0), 0));
+    const vals = days.map(d => statsHabits.reduce((s, h) => s + (isCompleted(h, d) ? 1 : 0), 0));
     const W = 700, H = 154, pad = 12, max = Math.max(1, ...vals), pts = vals.map((v, i) => [pad + i * (W - 2 * pad) / 6, H - 22 - (v / max) * (H - 48)]);
     const poly = pts.map(p => p.join(',')).join(' '), area = `${pad},${H - 22} ${poly} ${W - pad},${H - 22}`;
     const grid = [0, 1, 2].map(i => `<line x1="${pad}" y1="${23 + i * 48}" x2="${W - pad}" y2="${23 + i * 48}" stroke="var(--chart-grid)" stroke-dasharray="3 5"/>`).join('');
-    const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--accent)" stroke="var(--chart-dot-stroke)" stroke-width="2"><title>${vals[i]} completados</title></circle>`).join('');
+    const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(--accent)" stroke="var(--chart-dot-stroke)" stroke-width="2" tabindex="0" role="button" data-open-date="${days[i]}" aria-label="Abrir ${readableDate(days[i])}, ${vals[i]} hábitos completados"><title>${readableDate(days[i])}: ${vals[i]} completados · toca para abrir</title></circle>`).join('');
     chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Hábitos completados en los últimos siete días">${grid}<polygon points="${area}" fill="var(--accent)" opacity=".12"/><polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="chart-labels">${days.map(d => `<span>${new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(dateObj(d)).replace('.', '')} ${dateObj(d).getDate()}</span>`).join('')}</div>`;
-    $('#insight-message').textContent = state.habits.length ? (rate >= 70 ? 'Tu constancia ya está creando algo real. Sigue cuidando el ritmo que te funciona.' : rate > 0 ? 'Cada vez que vuelves, haces más fuerte el hábito. Lo demás puede esperar.' : 'Hoy también es un buen día para empezar de nuevo.') : 'No necesitas una racha perfecta para construir algo que dure.';
+    $('#insight-message').textContent = statsHabits.length ? (rate >= 70 ? 'Tu constancia ya está creando algo real. Sigue cuidando el ritmo que te funciona.' : rate > 0 ? 'Cada vez que vuelves, haces más fuerte el hábito. Lo demás puede esperar.' : 'Hoy también es un buen día para empezar de nuevo.') : 'No necesitas una racha perfecta para construir algo que dure.';
   }
 
   function render() { renderToday(); renderInsights(); document.body.classList.toggle('dark', state.theme === 'dark'); $('#theme-toggle').textContent = state.theme === 'dark' ? '☾' : '☼'; $('#theme-toggle').setAttribute('aria-label', state.theme === 'dark' ? 'Cambiar al tema claro' : 'Cambiar al tema oscuro'); document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#171c32' : '#f2f5ff'; }
   function toast(message) { const el = $('#toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400); }
-  function showView(name) { $$('.view').forEach(x => x.classList.toggle('active', x.id === `${name}-view`)); $$('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === name)); window.scrollTo({ top: 0, behavior: 'smooth' }); if (name === 'insights') renderInsights(); }
+  function showView(name) { $$('.view').forEach(x => x.classList.toggle('active', x.id === `${name}-view`)); $$('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === name)); window.scrollTo({ top: 0, behavior: 'smooth' }); if (name === 'insights') renderInsights(); else renderToday(); }
   function syncScheduleFields() { const f = $('#habit-frequency').value; $('#weekdays-wrap').hidden = f !== 'custom'; $('#weekly-target-wrap').hidden = f !== 'weekly'; }
   function openHabit(h) {
     $('#habit-form').reset(); $('#habit-id').value = h?.id || ''; $('#habit-name').value = h?.name || ''; $('#habit-frequency').value = h?.frequency === 'weekdays' ? 'custom' : h?.frequency || 'daily';
@@ -153,10 +166,12 @@
   function exportCSV() { const rows = [['fecha', 'habito', 'frecuencia', 'completado']]; for (const h of state.habits) for (const [d, v] of Object.entries(h.entries || {})) rows.push([d, h.name, frequencyLabel(h), v ? 'sí' : 'no']); download(`vitmo-registros-${today()}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); toast('Estadísticas CSV descargadas'); }
 
   document.addEventListener('click', e => {
+    const dateJump = e.target.closest('[data-open-date]');
+    if (dateJump) { viewDate = dateJump.dataset.openDate; renderToday(); showView('today'); return; }
     const view = e.target.closest('[data-view]'); if (view) showView(view.dataset.view);
     if (e.target.closest('#add-habit,#quick-add,#empty-add,#mobile-add')) openHabit();
     const toggle = e.target.closest('[data-toggle]');
-    if (toggle) { const h = state.habits.find(x => x.id === toggle.dataset.toggle); h.entries ||= {}; if (isCompleted(h, today())) delete h.entries[today()]; else h.entries[today()] = true; save(); render(); toast(isCompleted(h, today()) ? 'Un pequeño paso que cuenta ✨' : 'Registro actualizado'); }
+    if (toggle) { const h = state.habits.find(x => x.id === toggle.dataset.toggle); h.entries ||= {}; if (isCompleted(h, viewDate)) delete h.entries[viewDate]; else h.entries[viewDate] = true; save(); render(); toast(isCompleted(h, viewDate) ? 'Un pequeño paso que cuenta ✨' : 'Registro actualizado'); }
     const menu = e.target.closest('[data-menu]');
     if (menu) { const old = menu.parentElement.querySelector('.habit-menu-pop'); if (old) { old.remove(); return; } const pop = document.createElement('div'); pop.className = 'habit-menu-pop'; pop.innerHTML = `<button data-edit="${escapeHtml(menu.dataset.menu)}">Editar</button><button data-delete="${escapeHtml(menu.dataset.menu)}">Eliminar</button>`; menu.parentElement.appendChild(pop); }
     else if (!e.target.closest('.habit-menu-pop')) $$('.habit-menu-pop').forEach(x => x.remove());
@@ -167,6 +182,13 @@
     const emoji = e.target.closest('.emoji-choice'); if (emoji) { selectedEmoji = emoji.textContent; $('#custom-emoji').value = ''; $$('.emoji-choice').forEach(x => x.classList.toggle('selected', x === emoji)); }
     const day = e.target.closest('.day-choice'); if (day) { const d = Number(day.dataset.day); selectedDays = selectedDays.includes(d) ? selectedDays.filter(x => x !== d) : [...selectedDays, d]; day.classList.toggle('selected', selectedDays.includes(d)); day.setAttribute('aria-pressed', String(selectedDays.includes(d))); }
   });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('circle[data-open-date]')) { e.preventDefault(); viewDate = e.target.closest('[data-open-date]').dataset.openDate; renderToday(); showView('today'); } });
+  $('#previous-day').addEventListener('click', () => { viewDate = shiftDate(viewDate, -1); renderToday(); });
+  $('#next-day').addEventListener('click', () => { if (viewDate < today()) { viewDate = shiftDate(viewDate, 1); renderToday(); } });
+  $('#go-today').addEventListener('click', () => { viewDate = today(); renderToday(); });
+  $('#date-label').addEventListener('click', () => { const picker = $('#date-picker'); if (picker.showPicker) picker.showPicker(); else picker.click(); });
+  $('#date-picker').addEventListener('change', e => { if (e.target.value && e.target.value <= today()) { viewDate = e.target.value; renderToday(); } });
+  $('#stats-habit-filter').addEventListener('change', e => { statsHabitId = e.target.value; renderInsights(); });
   $('#custom-emoji').addEventListener('input', e => { const text = e.target.value.trim(); const value = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)[Symbol.iterator]().next().value?.segment : [...text][0]; if (value) { selectedEmoji = value; $$('.emoji-choice').forEach(x => x.classList.remove('selected')); } });
   $('#habit-frequency').addEventListener('change', syncScheduleFields);
   $('#habit-form').addEventListener('submit', e => {
